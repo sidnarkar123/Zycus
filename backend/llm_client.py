@@ -17,7 +17,7 @@ class LLMClient:
         self.groq_api_key = os.environ.get("GROQ_API_KEY")
         self.gemini_api_key = os.environ.get("GEMINI_API_KEY")
         self.provider_pref = os.environ.get("LLM_PROVIDER", "auto").lower()
-        self.groq_model = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
+        self.groq_model = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")
         self.gemini_model = os.environ.get("GEMINI_MODEL", "gemini-1.5-flash")
 
     def get_active_provider(self) -> str:
@@ -214,6 +214,16 @@ class LLMClient:
                     "draft_answer": f"According to {art_id}: Check the status bar for 'Working offline'. Remove and re-add the account. If the mailbox is over 98% full, archive old mail.",
                     "needs_ticket": False,
                     "reason": "Provided grounded Outlook sync troubleshooting steps from KB03"
+                }
+            elif art_id == "KB04":
+                return {
+                    "category": cat,
+                    "priority": "Normal",
+                    "confidence": 0.95,
+                    "article_id": art_id,
+                    "draft_answer": f"According to {art_id} ({retrieved_article['title']}): Open the Self Service app on your Mac and search for the tool. If it is not listed, raise a ticket in category Software > New request with a business justification.",
+                    "needs_ticket": False,
+                    "reason": "Provided grounded software request workflow from KB04"
                 }
             elif art_id == "KB05":
                 return {
