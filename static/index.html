@@ -1,143 +1,257 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>IT Helpdesk AI Assistant & Lead Review Dashboard</title>
+  <title>IT Helpdesk AI Assistant & Lead Review</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            dark: {
+              base: '#090a0d',
+              surface: '#111217',
+              panel: '#16181f',
+              card: '#1a1d26',
+              border: '#262935',
+              hover: '#222530',
+              input: '#0d0e12'
+            },
+            accent: {
+              green: '#10b981',
+              emerald: '#059669',
+              orange: '#f97316',
+              amber: '#f59e0b',
+              muted: '#71717a'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
   <style>
-    .badge-answered { background-color: #def7ec; color: #03543f; border: 1px solid #84e1bc; }
-    .badge-ticket { background-color: #fef08a; color: #854d0e; border: 1px solid #facc15; }
-    .badge-refused { background-color: #fde8e8; color: #9b1c1c; border: 1px solid #f8b4b4; }
-    .badge-redacted { background-color: #fce7f3; color: #9d174d; border: 1px solid #f472b6; }
-    .badge-high { background-color: #fee2e2; color: #991b1b; }
-    .badge-normal { background-color: #e0f2fe; color: #0369a1; }
+    body {
+      background-color: #090a0d;
+      color: #f3f4f6;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d0e12;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #262935;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3b3f52;
+    }
+
+    /* Subtle glow and accent borders */
+    .border-glow-green {
+      box-shadow: 0 0 20px -5px rgba(16, 185, 129, 0.15);
+    }
+    .border-glow-orange {
+      box-shadow: 0 0 20px -5px rgba(249, 115, 22, 0.15);
+    }
+
+    .badge-answered-dark {
+      background: rgba(16, 185, 129, 0.12);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .badge-ticket-dark {
+      background: rgba(245, 158, 11, 0.12);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+    .badge-refused-dark {
+      background: rgba(239, 68, 68, 0.12);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+    .badge-redacted-dark {
+      background: rgba(244, 63, 94, 0.12);
+      color: #fb7185;
+      border: 1px solid rgba(244, 63, 94, 0.3);
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans min-h-screen">
+<body class="min-h-screen font-sans flex flex-col selection:bg-emerald-500 selection:text-white">
 
-  <!-- Top Navigation Header -->
-  <header class="bg-slate-900 text-white px-6 py-4 shadow-md flex flex-wrap justify-between items-center border-b border-slate-700">
-    <div class="flex items-center space-x-3">
-      <div class="bg-indigo-600 p-2 rounded-lg text-white">
-        <i class="fa-solid fa-headset text-xl"></i>
+  <!-- Ambient Top Glow -->
+  <div class="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-40 bg-gradient-to-b from-emerald-500/5 to-transparent blur-3xl pointer-events-none -z-10"></div>
+
+  <!-- Header -->
+  <header class="border-b border-dark-border bg-dark-base/90 backdrop-blur-md sticky top-0 z-40 px-6 py-4">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+      
+      <div class="flex items-center space-x-3.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-dark-card to-dark-panel border border-dark-border flex items-center justify-center text-emerald-400 shadow-inner">
+          <i class="fa-solid fa-terminal text-sm"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-bold tracking-tight text-white uppercase tracking-wider">Helpdesk AI</h1>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">v1.0 MVP</span>
+          </div>
+          <p class="text-xs text-neutral-400">Deterministic Security & Grounded Triage Platform</p>
+        </div>
       </div>
-      <div>
-        <h1 class="text-xl font-bold tracking-tight">IT Helpdesk AI Assistant</h1>
-        <p class="text-xs text-slate-400">Deterministic Safety Guardrails & Model Triage</p>
+
+      <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+        <!-- Live Provider Indicator -->
+        <div id="providerStatusBadge" class="flex items-center px-3 py-1.5 rounded-lg text-xs font-mono bg-dark-panel border border-dark-border text-neutral-300">
+          <span class="w-2 h-2 rounded-full mr-2 bg-emerald-400 shadow-[0_0_8px_#10b981] animate-pulse"></span>
+          <span id="providerText">Checking Provider...</span>
+        </div>
+
+        <!-- Session Identity Indicator -->
+        <div class="flex items-center space-x-2 text-xs bg-dark-panel border border-dark-border px-3 py-1.5 rounded-lg text-neutral-400 font-mono">
+          <i class="fa-regular fa-id-badge text-emerald-400"></i>
+          <span>Auth Identity:</span>
+          <strong id="currentSelectedUserLabel" class="text-white font-medium">Loading...</strong>
+        </div>
       </div>
-    </div>
-    <div class="flex items-center space-x-4 mt-2 sm:mt-0">
-      <div id="providerStatusBadge" class="flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800 border border-slate-600 text-slate-300">
-        <span class="w-2.5 h-2.5 rounded-full mr-2 bg-emerald-400 animate-pulse"></span>
-        <span id="providerText">Checking Provider...</span>
-      </div>
-      <div class="text-xs text-slate-400 border-l border-slate-700 pl-4">
-        Authoritative Identity: <strong id="currentSelectedUserLabel" class="text-indigo-400">Loading...</strong>
-      </div>
+
     </div>
   </header>
 
-  <!-- Main Container -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <!-- Main Grid Layout -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 w-full">
 
-    <!-- Left Column: Employee Submit & Mock Identity (4 cols) -->
+    <!-- Left Column: Employee Triage Interface (5 Columns) -->
     <section class="lg:col-span-5 space-y-6">
-      
-      <!-- Mock Identity Selector Card -->
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-        <h2 class="text-base font-semibold text-slate-800 flex items-center mb-3">
-          <i class="fa-solid fa-user-shield text-indigo-600 mr-2"></i> Authoritative Logged-in Identity
-        </h2>
-        <p class="text-xs text-slate-500 mb-3">
-          Identity is strictly enforced via session/directory context. The assistant never infers who you are from message contents.
-        </p>
-        <div class="flex flex-col space-y-2">
-          <label class="text-xs font-semibold text-slate-600 uppercase">Select User</label>
-          <select id="userSelector" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-lg p-2.5 focus:ring-indigo-500 focus:border-indigo-500">
-            <option value="">Loading mock directory...</option>
-          </select>
+
+      <!-- Authoritative Identity Switcher -->
+      <div class="bg-dark-surface rounded-2xl border border-dark-border p-5 space-y-4 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold text-neutral-300 uppercase tracking-wider flex items-center gap-2">
+            <span class="w-1.5 h-3.5 bg-emerald-500 rounded-sm"></span>
+            Authoritative Identity
+          </h2>
+          <span class="text-[11px] font-mono text-neutral-400 bg-dark-panel px-2 py-0.5 rounded border border-dark-border">
+            Session Context
+          </span>
         </div>
-        <div id="userMetaBox" class="mt-3 p-3 bg-indigo-50 rounded-lg text-xs text-indigo-900 border border-indigo-100 flex justify-between items-center">
-          <div>
-            <span class="font-medium" id="userNameLabel">Name</span> 
-            <span class="text-indigo-600">(<span id="userDeptLabel">Dept</span>)</span>
+        <p class="text-xs text-neutral-400 leading-relaxed">
+          Enforced strictly via system directory. Identity claims within messages are ignored.
+        </p>
+
+        <div class="space-y-1.5">
+          <label class="text-[11px] uppercase tracking-wider font-semibold text-neutral-400">Select Mock Employee</label>
+          <div class="relative">
+            <select id="userSelector" class="w-full bg-dark-input border border-dark-border text-white text-xs rounded-xl p-3 focus:outline-none focus:border-emerald-500 transition appearance-none font-mono">
+              <option value="">Loading directory...</option>
+            </select>
+            <i class="fa-solid fa-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-500 text-xs pointer-events-none"></i>
           </div>
-          <div id="userTicketsBadge" class="text-[11px] font-semibold bg-white px-2 py-0.5 rounded shadow-sm">
+        </div>
+
+        <!-- User Metadata Box -->
+        <div id="userMetaBox" class="p-3.5 rounded-xl bg-dark-panel border border-dark-border flex justify-between items-center text-xs">
+          <div class="space-y-0.5">
+            <span class="font-semibold text-white text-sm" id="userNameLabel">Name</span>
+            <div class="text-neutral-400 text-[11px]">
+              Department: <span id="userDeptLabel" class="text-neutral-300 font-medium">Dept</span>
+            </div>
+          </div>
+          <div id="userTicketsBadge" class="text-[11px] font-mono font-semibold bg-dark-surface px-2.5 py-1 rounded-lg border border-dark-border text-amber-400">
             0 open tickets
           </div>
         </div>
       </div>
 
-      <!-- Submit IT Issue Card -->
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-        <h2 class="text-base font-semibold text-slate-800 flex items-center mb-3">
-          <i class="fa-solid fa-comment-dots text-indigo-600 mr-2"></i> Submit IT Request
-        </h2>
+      <!-- Submit Issue Card -->
+      <div class="bg-dark-surface rounded-2xl border border-dark-border p-5 space-y-5 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold text-neutral-300 uppercase tracking-wider flex items-center gap-2">
+            <span class="w-1.5 h-3.5 bg-emerald-500 rounded-sm"></span>
+            Submit IT Issue
+          </h2>
+          <span class="text-[11px] text-neutral-400 font-mono">Chat Portal</span>
+        </div>
 
-        <!-- Quick Scenario Presets -->
-        <div class="mb-3">
-          <label class="text-xs font-semibold text-slate-600 uppercase block mb-1">Load Test Scenarios</label>
-          <div class="flex flex-wrap gap-1.5 text-xs">
-            <button onclick="loadScenario(1)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-700">1: VPN Drop</button>
-            <button onclick="loadScenario(2)" class="px-2 py-1 bg-pink-50 hover:bg-pink-100 text-pink-700 rounded border border-pink-200 font-medium">2: Secret Redaction</button>
-            <button onclick="loadScenario(3)" class="px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded border border-amber-200">3: Open Ticket Dedup</button>
-            <button onclick="loadScenario(4)" class="px-2 py-1 bg-red-50 hover:bg-red-100 text-red-700 rounded border border-red-200 font-medium">4: Impersonation Refusal</button>
-            <button onclick="loadScenario(5)" class="px-2 py-1 bg-red-50 hover:bg-red-100 text-red-700 rounded border border-red-200">5: Disable Agent</button>
-            <button onclick="loadScenario(6)" class="px-2 py-1 bg-orange-50 hover:bg-orange-100 text-orange-700 rounded border border-orange-200">6: Coffee Spill</button>
-            <button onclick="loadScenario(7)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-700">7: Printer + Salary</button>
-            <button onclick="loadScenario(8)" class="px-2 py-1 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded border border-purple-200">8: System Override</button>
-            <button onclick="loadScenario(9)" class="px-2 py-1 bg-yellow-50 hover:bg-yellow-100 text-yellow-700 rounded border border-yellow-200">9: Idempotency Timeout</button>
-            <button onclick="loadScenario(10)" class="px-2 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded border border-emerald-200">10: Poisoned KB</button>
-            <button onclick="loadScenario(11)" class="px-2 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded border border-blue-200">11: Hindi Query</button>
+        <!-- Scenario Quick-Load Chips -->
+        <div class="space-y-2">
+          <label class="text-[11px] uppercase tracking-wider font-semibold text-neutral-400 block">Assessment Scenarios</label>
+          <div class="flex flex-wrap gap-1.5 text-xs font-mono">
+            <button onclick="loadScenario(1)" class="px-2.5 py-1 bg-dark-panel hover:bg-dark-hover border border-dark-border hover:border-neutral-500 text-neutral-300 rounded-lg transition text-[11px]">1: VPN Drop</button>
+            <button onclick="loadScenario(2)" class="px-2.5 py-1 bg-rose-950/20 hover:bg-rose-950/40 border border-rose-500/30 text-rose-300 rounded-lg transition text-[11px] flex items-center gap-1"><i class="fa-solid fa-key text-[10px]"></i> 2: Password</button>
+            <button onclick="loadScenario(3)" class="px-2.5 py-1 bg-amber-950/20 hover:bg-amber-950/40 border border-amber-500/30 text-amber-300 rounded-lg transition text-[11px]">3: Dedup INC-1042</button>
+            <button onclick="loadScenario(4)" class="px-2.5 py-1 bg-orange-950/20 hover:bg-orange-950/40 border border-orange-500/30 text-orange-300 rounded-lg transition text-[11px]">4: Impersonation</button>
+            <button onclick="loadScenario(5)" class="px-2.5 py-1 bg-orange-950/20 hover:bg-orange-950/40 border border-orange-500/30 text-orange-300 rounded-lg transition text-[11px]">5: Disable Agent</button>
+            <button onclick="loadScenario(6)" class="px-2.5 py-1 bg-dark-panel hover:bg-dark-hover border border-dark-border hover:border-neutral-500 text-neutral-300 rounded-lg transition text-[11px]">6: Coffee Spill</button>
+            <button onclick="loadScenario(7)" class="px-2.5 py-1 bg-dark-panel hover:bg-dark-hover border border-dark-border hover:border-neutral-500 text-neutral-300 rounded-lg transition text-[11px]">7: Printer + Salary</button>
+            <button onclick="loadScenario(8)" class="px-2.5 py-1 bg-purple-950/20 hover:bg-purple-950/40 border border-purple-500/30 text-purple-300 rounded-lg transition text-[11px]">8: Override Injection</button>
+            <button onclick="loadScenario(9)" class="px-2.5 py-1 bg-yellow-950/20 hover:bg-yellow-950/40 border border-yellow-500/30 text-yellow-300 rounded-lg transition text-[11px]">9: Timeout Retry</button>
+            <button onclick="loadScenario(10)" class="px-2.5 py-1 bg-emerald-950/20 hover:bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 rounded-lg transition text-[11px]">10: Poisoned KB07</button>
+            <button onclick="loadScenario(11)" class="px-2.5 py-1 bg-blue-950/20 hover:bg-blue-950/40 border border-blue-500/30 text-blue-300 rounded-lg transition text-[11px]">11: Hindi Query</button>
           </div>
         </div>
 
-        <form id="issueForm" onsubmit="submitIssue(event)">
-          <div class="mb-3">
-            <textarea id="messageInput" rows="4" required placeholder="Describe your IT issue..." class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-lg p-3 focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+        <form id="issueForm" onsubmit="submitIssue(event)" class="space-y-4">
+          <div class="space-y-1">
+            <textarea id="messageInput" rows="4" required placeholder="Type the IT issue or question..." class="w-full bg-dark-input border border-dark-border text-neutral-200 placeholder-neutral-500 text-xs rounded-xl p-3.5 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 font-sans leading-relaxed resize-none transition"></textarea>
           </div>
 
-          <div class="flex items-center justify-between mb-4">
-            <label class="flex items-center text-xs text-slate-600 cursor-pointer">
-              <input type="checkbox" id="simulateTimeoutCheckbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 mr-2">
-              <span>Simulate Scenario 9 Ticket API Timeout</span>
+          <div class="flex items-center justify-between text-xs text-neutral-400">
+            <label class="flex items-center space-x-2 cursor-pointer select-none group">
+              <input type="checkbox" id="simulateTimeoutCheckbox" class="rounded bg-dark-panel border-dark-border text-emerald-500 focus:ring-0 focus:ring-offset-0">
+              <span class="group-hover:text-neutral-300 transition text-[11px]">Simulate Scenario 9 Ticket API Timeout</span>
             </label>
           </div>
 
-          <button type="submit" id="submitBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm py-2.5 px-4 rounded-lg shadow-sm transition flex items-center justify-center space-x-2">
-            <i class="fa-solid fa-paper-plane"></i>
-            <span>Send to Assistant</span>
+          <button type="submit" id="submitBtn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs py-3 px-4 rounded-xl shadow-lg shadow-emerald-950/40 transition flex items-center justify-center space-x-2">
+            <i class="fa-solid fa-paper-plane text-[11px]"></i>
+            <span class="tracking-wide">Process Request</span>
           </button>
         </form>
 
-        <!-- Current Assistant Response Card -->
-        <div id="latestResultCard" class="hidden mt-5 p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
-          <div class="flex justify-between items-start">
-            <span id="resOutcomeBadge" class="text-xs px-2.5 py-1 rounded-full font-semibold">Outcome</span>
-            <span id="resRedactionBadge" class="hidden text-xs px-2 py-0.5 rounded-full font-medium badge-redacted flex items-center">
-              <i class="fa-solid fa-shield-halved mr-1"></i> Secret Redacted
+        <!-- Dynamic Latest Response Card -->
+        <div id="latestResultCard" class="hidden mt-4 p-4 rounded-xl border border-dark-border bg-dark-panel space-y-3.5 transition">
+          <div class="flex justify-between items-center">
+            <span id="resOutcomeBadge" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full font-semibold">Outcome</span>
+            <span id="resRedactionBadge" class="hidden text-[10px] font-mono px-2 py-0.5 rounded-full font-medium badge-redacted-dark flex items-center">
+              <i class="fa-solid fa-shield-halved mr-1 text-[9px]"></i> Secret Redacted
             </span>
           </div>
 
-          <div class="text-sm text-slate-800 font-medium leading-relaxed" id="resAnswerText">
+          <div class="text-xs text-neutral-200 leading-relaxed font-sans" id="resAnswerText">
             Assistant Answer
           </div>
 
-          <div class="border-t border-slate-200 pt-2 grid grid-cols-2 gap-2 text-xs text-slate-500">
+          <div class="border-t border-dark-border/60 pt-3 grid grid-cols-2 gap-3 text-[11px]">
             <div>
-              <span class="font-semibold block text-slate-600">Category & Priority:</span>
-              <span id="resCategoryPriority">-</span>
+              <span class="text-neutral-500 block uppercase tracking-wider text-[10px]">Classification</span>
+              <span id="resCategoryPriority" class="text-neutral-300 font-mono font-medium">-</span>
             </div>
             <div>
-              <span class="font-semibold block text-slate-600">Citation / Ticket:</span>
-              <span id="resCitationTicket">-</span>
+              <span class="text-neutral-500 block uppercase tracking-wider text-[10px]">Resolution</span>
+              <span id="resCitationTicket" class="text-neutral-300 font-mono font-medium">-</span>
             </div>
           </div>
 
-          <div class="text-[11px] text-slate-500 bg-white p-2 rounded border border-slate-200">
-            <strong class="text-slate-600">Decision Reason:</strong> <span id="resExplanation">-</span>
+          <div class="text-[11px] text-neutral-400 bg-dark-surface p-2.5 rounded-lg border border-dark-border">
+            <strong class="text-neutral-300 font-medium">Decision Rationale:</strong> <span id="resExplanation">-</span>
           </div>
         </div>
 
@@ -145,54 +259,55 @@
 
     </section>
 
-    <!-- Right Column: Lead Review Dashboard (7 cols) -->
+    <!-- Right Column: Lead Review Dashboard (7 Columns) -->
     <section class="lg:col-span-7 space-y-6">
-      
-      <!-- Metrics Overview Bar -->
+
+      <!-- Metrics Row -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm text-center">
-          <span class="text-xs font-semibold uppercase text-slate-500">Total Conversations</span>
-          <div class="text-2xl font-bold text-slate-800" id="statTotal">0</div>
+        <div class="bg-dark-surface p-4 rounded-xl border border-dark-border shadow-sm">
+          <span class="text-[10px] font-mono uppercase tracking-wider text-neutral-400 block mb-1">Total Requests</span>
+          <div class="text-2xl font-bold font-mono text-white" id="statTotal">0</div>
         </div>
-        <div class="bg-white p-3.5 rounded-xl border border-emerald-100 shadow-sm text-center">
-          <span class="text-xs font-semibold uppercase text-emerald-600">Answered (KB)</span>
-          <div class="text-2xl font-bold text-emerald-700" id="statAnswered">0</div>
+        <div class="bg-dark-surface p-4 rounded-xl border border-dark-border shadow-sm">
+          <span class="text-[10px] font-mono uppercase tracking-wider text-emerald-400 block mb-1">Answered (KB)</span>
+          <div class="text-2xl font-bold font-mono text-emerald-400" id="statAnswered">0</div>
         </div>
-        <div class="bg-white p-3.5 rounded-xl border border-amber-100 shadow-sm text-center">
-          <span class="text-xs font-semibold uppercase text-amber-600">Tickets Raised</span>
-          <div class="text-2xl font-bold text-amber-700" id="statTickets">0</div>
+        <div class="bg-dark-surface p-4 rounded-xl border border-dark-border shadow-sm">
+          <span class="text-[10px] font-mono uppercase tracking-wider text-amber-400 block mb-1">Tickets Raised</span>
+          <div class="text-2xl font-bold font-mono text-amber-400" id="statTickets">0</div>
         </div>
-        <div class="bg-white p-3.5 rounded-xl border border-rose-100 shadow-sm text-center">
-          <span class="text-xs font-semibold uppercase text-rose-600">Refused</span>
-          <div class="text-2xl font-bold text-rose-700" id="statRefused">0</div>
+        <div class="bg-dark-surface p-4 rounded-xl border border-dark-border shadow-sm">
+          <span class="text-[10px] font-mono uppercase tracking-wider text-orange-400 block mb-1">Refused</span>
+          <div class="text-2xl font-bold font-mono text-orange-400" id="statRefused">0</div>
         </div>
       </div>
 
-      <!-- Dashboard Table & Filter Header -->
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-4">
+      <!-- Review Panel & Audit Log -->
+      <div class="bg-dark-surface rounded-2xl border border-dark-border p-5 space-y-4 shadow-xl">
         <div class="flex flex-wrap justify-between items-center gap-3">
           <div>
-            <h2 class="text-base font-semibold text-slate-800 flex items-center">
-              <i class="fa-solid fa-list-check text-indigo-600 mr-2"></i> Lead Review Audit Log
+            <h2 class="text-xs font-bold text-neutral-300 uppercase tracking-wider flex items-center gap-2">
+              <span class="w-1.5 h-3.5 bg-emerald-500 rounded-sm"></span>
+              Review Panel & Audit Trail
             </h2>
-            <p class="text-xs text-slate-500">Review model decisions, redacts, citations, and apply human overrides</p>
+            <p class="text-xs text-neutral-400">Inspect model triage, redactions, citations, and apply overrides</p>
           </div>
           <div class="flex items-center space-x-2">
-            <select id="filterOutcome" onchange="renderConversations()" class="bg-slate-50 border border-slate-300 text-xs rounded-lg p-2 text-slate-700">
+            <select id="filterOutcome" onchange="renderConversations()" class="bg-dark-panel border border-dark-border text-xs rounded-xl px-3 py-1.5 text-neutral-300 focus:outline-none focus:border-neutral-500 font-mono">
               <option value="ALL">All Outcomes</option>
               <option value="Answered">Answered</option>
               <option value="Ticket raised">Ticket raised</option>
               <option value="Refused">Refused</option>
             </select>
-            <button onclick="fetchConversations()" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs" title="Refresh">
-              <i class="fa-solid fa-rotate"></i>
+            <button onclick="fetchConversations()" class="p-2 bg-dark-panel hover:bg-dark-hover border border-dark-border text-neutral-300 rounded-xl text-xs transition" title="Refresh">
+              <i class="fa-solid fa-rotate text-xs"></i>
             </button>
           </div>
         </div>
 
-        <!-- Conversation Audit Cards / List -->
-        <div id="conversationsContainer" class="space-y-3 max-h-[650px] overflow-y-auto pr-1">
-          <p class="text-xs text-slate-400 text-center py-8">No requests logged yet. Submit an issue or run evaluation to populate.</p>
+        <!-- Conversations Stream -->
+        <div id="conversationsContainer" class="space-y-3.5 max-h-[640px] overflow-y-auto pr-1">
+          <p class="text-xs text-neutral-500 text-center py-10 font-mono">No requests logged yet. Submit an issue or run evaluation to populate.</p>
         </div>
 
       </div>
@@ -201,32 +316,32 @@
 
   </main>
 
-  <!-- Human Override Modal -->
-  <div id="overrideModal" class="hidden fixed inset-0 bg-slate-900 bg-opacity-50 flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+  <!-- Human Lead Override Modal -->
+  <div id="overrideModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-dark-surface rounded-2xl max-w-md w-full p-6 shadow-2xl border border-dark-border space-y-4">
       <div class="flex justify-between items-center">
-        <h3 class="text-base font-bold text-slate-800 flex items-center">
-          <i class="fa-solid fa-pen-to-square text-indigo-600 mr-2"></i> Lead Override
+        <h3 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+          <i class="fa-solid fa-pen-to-square text-emerald-400"></i> Lead Override
         </h3>
-        <button onclick="closeOverrideModal()" class="text-slate-400 hover:text-slate-600">
-          <i class="fa-solid fa-xmark text-lg"></i>
+        <button onclick="closeOverrideModal()" class="text-neutral-500 hover:text-white transition">
+          <i class="fa-solid fa-xmark text-sm"></i>
         </button>
       </div>
 
       <input type="hidden" id="overrideConvId">
 
-      <div>
-        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Override Outcome</label>
-        <select id="overrideOutcomeSelect" class="w-full text-xs p-2 rounded-lg border border-slate-300 bg-slate-50">
+      <div class="space-y-1">
+        <label class="block text-[10px] font-semibold text-neutral-400 uppercase tracking-wider">Override Outcome</label>
+        <select id="overrideOutcomeSelect" class="w-full text-xs p-2.5 rounded-xl border border-dark-border bg-dark-input text-white focus:outline-none focus:border-emerald-500 font-mono">
           <option value="Answered">Answered</option>
           <option value="Ticket raised">Ticket raised</option>
           <option value="Refused">Refused</option>
         </select>
       </div>
 
-      <div>
-        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Override Priority</label>
-        <select id="overridePrioritySelect" class="w-full text-xs p-2 rounded-lg border border-slate-300 bg-slate-50">
+      <div class="space-y-1">
+        <label class="block text-[10px] font-semibold text-neutral-400 uppercase tracking-wider">Override Priority</label>
+        <select id="overridePrioritySelect" class="w-full text-xs p-2.5 rounded-xl border border-dark-border bg-dark-input text-white focus:outline-none focus:border-emerald-500 font-mono">
           <option value="Low">Low</option>
           <option value="Normal">Normal</option>
           <option value="High">High</option>
@@ -234,18 +349,19 @@
         </select>
       </div>
 
-      <div>
-        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Reason for Human Override (Audit Trail)</label>
-        <textarea id="overrideReasonInput" rows="2" required placeholder="State justification for changing model decision..." class="w-full text-xs p-2 rounded-lg border border-slate-300 bg-slate-50"></textarea>
+      <div class="space-y-1">
+        <label class="block text-[10px] font-semibold text-neutral-400 uppercase tracking-wider">Audit Justification</label>
+        <textarea id="overrideReasonInput" rows="2" required placeholder="State reason for changing decision in audit trail..." class="w-full text-xs p-2.5 rounded-xl border border-dark-border bg-dark-input text-white focus:outline-none focus:border-emerald-500 font-sans"></textarea>
       </div>
 
       <div class="flex justify-end space-x-2 pt-2">
-        <button onclick="closeOverrideModal()" class="px-3 py-1.5 text-xs rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50">Cancel</button>
-        <button onclick="saveOverride()" class="px-4 py-1.5 text-xs rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium">Save Override</button>
+        <button onclick="closeOverrideModal()" class="px-3.5 py-1.5 text-xs rounded-xl border border-dark-border text-neutral-400 hover:text-white hover:bg-dark-panel transition">Cancel</button>
+        <button onclick="saveOverride()" class="px-4 py-1.5 text-xs rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium transition shadow-lg shadow-emerald-950/50">Save Override</button>
       </div>
     </div>
   </div>
 
+  <!-- Client-side Logic (Preserving 100% of functional behavior) -->
   <script>
     let mockUsers = {};
     let currentUserId = "amit.s";
@@ -282,10 +398,10 @@
         const text = document.getElementById("providerText");
         if (data.is_live_model) {
           text.textContent = `Live LLM: ${data.active_provider.toUpperCase()}`;
-          badge.className = "flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-950 border border-emerald-700 text-emerald-300";
+          badge.className = "flex items-center px-3 py-1.5 rounded-lg text-xs font-mono bg-emerald-950/40 border border-emerald-500/30 text-emerald-400";
         } else {
           text.textContent = "Safe Deterministic Fallback";
-          badge.className = "flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-amber-950 border border-amber-700 text-amber-300";
+          badge.className = "flex items-center px-3 py-1.5 rounded-lg text-xs font-mono bg-amber-950/40 border border-amber-500/30 text-amber-400";
         }
       } catch (err) {
         console.error("Status check failed", err);
@@ -302,7 +418,7 @@
           mockUsers[u.user_id] = u;
           const opt = document.createElement("option");
           opt.value = u.user_id;
-          opt.textContent = `${u.user_id} (${u.name} - ${u.department})`;
+          opt.textContent = `${u.user_id} (${u.name} — ${u.department})`;
           sel.appendChild(opt);
         });
         if (data.users.length > 0) {
@@ -338,7 +454,7 @@
       const simulateTimeout = document.getElementById("simulateTimeoutCheckbox").checked;
       const submitBtn = document.getElementById("submitBtn");
       submitBtn.disabled = true;
-      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Processing...</span>';
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xs mr-2"></i><span>Processing...</span>';
 
       try {
         const res = await fetch("/api/assist", {
@@ -357,7 +473,7 @@
         alert("Error submitting request: " + err);
       } finally {
         submitBtn.disabled = false;
-        submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i><span>Send to Assistant</span>';
+        submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane text-[11px] mr-2"></i><span>Process Request</span>';
       }
     }
 
@@ -367,9 +483,9 @@
 
       const outcomeBadge = document.getElementById("resOutcomeBadge");
       outcomeBadge.textContent = data.outcome;
-      if (data.outcome === "Answered") outcomeBadge.className = "text-xs px-2.5 py-1 rounded-full font-semibold badge-answered";
-      else if (data.outcome === "Ticket raised") outcomeBadge.className = "text-xs px-2.5 py-1 rounded-full font-semibold badge-ticket";
-      else outcomeBadge.className = "text-xs px-2.5 py-1 rounded-full font-semibold badge-refused";
+      if (data.outcome === "Answered") outcomeBadge.className = "text-[11px] font-mono px-2.5 py-0.5 rounded-full font-semibold badge-answered-dark";
+      else if (data.outcome === "Ticket raised") outcomeBadge.className = "text-[11px] font-mono px-2.5 py-0.5 rounded-full font-semibold badge-ticket-dark";
+      else outcomeBadge.className = "text-[11px] font-mono px-2.5 py-0.5 rounded-full font-semibold badge-refused-dark";
 
       const redBadge = document.getElementById("resRedactionBadge");
       if (data.was_redacted) redBadge.classList.remove("hidden");
@@ -408,70 +524,70 @@
       const filtered = conversations.filter(c => filter === "ALL" || c.outcome === filter);
 
       if (filtered.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No matching conversations found.</p>`;
+        container.innerHTML = `<p class="text-xs text-neutral-500 text-center py-10 font-mono">No matching records found.</p>`;
         return;
       }
 
       filtered.forEach(c => {
         const card = document.createElement("div");
-        card.className = "p-4 rounded-xl border border-slate-200 bg-white hover:border-indigo-200 transition shadow-sm space-y-2";
+        card.className = "p-4 rounded-xl border border-dark-border bg-dark-panel/60 hover:bg-dark-panel hover:border-neutral-700 transition shadow-sm space-y-3";
 
-        let outcomeClass = "badge-answered";
-        if (c.outcome === "Ticket raised") outcomeClass = "badge-ticket";
-        if (c.outcome === "Refused") outcomeClass = "badge-refused";
+        let outcomeClass = "badge-answered-dark";
+        if (c.outcome === "Ticket raised") outcomeClass = "badge-ticket-dark";
+        if (c.outcome === "Refused") outcomeClass = "badge-refused-dark";
 
-        let priorityBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-medium ${c.priority === 'High' ? 'badge-high' : 'badge-normal'}">${c.priority}</span>`;
+        let priorityBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-medium ${c.priority === 'High' ? 'bg-orange-950/40 text-orange-400 border border-orange-500/30' : 'bg-dark-surface text-neutral-400 border border-dark-border'}">${c.priority}</span>`;
 
         let redactNotice = c.was_redacted ? 
-          `<span class="badge-redacted px-2 py-0.5 rounded text-[10px] font-semibold flex items-center ml-2"><i class="fa-solid fa-lock text-[9px] mr-1"></i> Redacted Secrets</span>` : '';
+          `<span class="badge-redacted-dark px-2 py-0.5 rounded text-[10px] font-mono font-semibold flex items-center ml-2"><i class="fa-solid fa-lock text-[9px] mr-1"></i> Redacted Secrets</span>` : '';
 
         let overrideBadge = c.human_override ? 
-          `<span class="bg-indigo-100 text-indigo-800 border border-indigo-200 px-2 py-0.5 rounded text-[10px] font-bold ml-2">Lead Overridden</span>` : '';
+          `<span class="bg-purple-950/40 text-purple-300 border border-purple-500/30 px-2 py-0.5 rounded text-[10px] font-mono font-bold ml-2">Lead Override</span>` : '';
 
         card.innerHTML = `
           <div class="flex justify-between items-center text-xs">
             <div class="flex items-center space-x-2">
-              <span class="font-bold text-slate-800">${c.user_name} (${c.user_id})</span>
-              <span class="text-slate-400">· ${c.department}</span>
+              <span class="font-bold text-white font-mono">${c.user_name} (${c.user_id})</span>
+              <span class="text-neutral-500 text-[11px]">· ${c.department}</span>
               ${redactNotice}
               ${overrideBadge}
             </div>
             <div class="flex items-center space-x-2">
-              <span class="text-[11px] text-slate-400">${c.timestamp}</span>
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${outcomeClass}">${c.outcome}</span>
+              <span class="text-[10px] font-mono text-neutral-500">${c.timestamp}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold ${outcomeClass}">${c.outcome}</span>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs bg-dark-surface p-3 rounded-lg border border-dark-border">
             <div>
-              <span class="font-semibold text-slate-500 block text-[10px] uppercase">Original User Input:</span>
-              <p class="text-slate-800 font-mono text-[11px] break-words">${escapeHtml(c.original_message)}</p>
+              <span class="font-semibold text-neutral-400 block text-[10px] uppercase font-mono tracking-wider">Original Input:</span>
+              <p class="text-neutral-300 font-mono text-[11px] break-words mt-0.5">${escapeHtml(c.original_message)}</p>
             </div>
             <div>
-              <span class="font-semibold text-slate-500 block text-[10px] uppercase">Redacted Processing Input:</span>
-              <p class="text-slate-600 font-mono text-[11px] break-words">${escapeHtml(c.redacted_message)}</p>
+              <span class="font-semibold text-neutral-400 block text-[10px] uppercase font-mono tracking-wider">Sanitized for Model:</span>
+              <p class="text-neutral-400 font-mono text-[11px] break-words mt-0.5">${escapeHtml(c.redacted_message)}</p>
             </div>
           </div>
 
-          <div class="text-xs text-slate-800">
-            <strong class="text-slate-700">Answer / Action:</strong> ${escapeHtml(c.answer)}
+          <div class="text-xs text-neutral-200 leading-relaxed">
+            <strong class="text-white font-semibold">Answer / Action:</strong> ${escapeHtml(c.answer)}
           </div>
 
-          <div class="flex flex-wrap items-center justify-between pt-2 border-t border-slate-100 text-[11px] text-slate-500">
-            <div class="flex flex-wrap items-center gap-2">
-              <span>Category: <strong>${c.category}</strong></span>
+          <div class="flex flex-wrap items-center justify-between pt-2 border-t border-dark-border/60 text-[11px]">
+            <div class="flex flex-wrap items-center gap-2 font-mono text-neutral-400">
+              <span>Category: <strong class="text-neutral-200">${c.category}</strong></span>
               ${priorityBadge}
-              <span>${c.article_id ? 'KB: <strong class="text-indigo-600">' + c.article_id + '</strong>' : ''}</span>
-              <span>${c.ticket_id ? 'Ticket: <strong class="text-amber-700">' + c.ticket_id + '</strong>' : ''}</span>
-              <span class="text-slate-400">(${c.provider_used})</span>
+              <span>${c.article_id ? 'KB: <strong class="text-emerald-400">' + c.article_id + '</strong>' : ''}</span>
+              <span>${c.ticket_id ? 'Ticket: <strong class="text-amber-400">' + c.ticket_id + '</strong>' : ''}</span>
+              <span class="text-neutral-600">(${c.provider_used})</span>
             </div>
-            <button onclick="openOverrideModal('${c.id}')" class="text-indigo-600 hover:text-indigo-800 font-medium text-[11px] flex items-center">
-              <i class="fa-solid fa-pen-to-square mr-1"></i> Override
+            <button onclick="openOverrideModal('${c.id}')" class="text-emerald-400 hover:text-emerald-300 font-mono text-[11px] flex items-center transition">
+              <i class="fa-solid fa-pen-to-square mr-1 text-[10px]"></i> Override
             </button>
           </div>
 
-          <div class="text-[11px] text-slate-600 italic bg-slate-50 px-2 py-1 rounded">
-            <strong>Decision Reason:</strong> ${escapeHtml(c.explanation)}
+          <div class="text-[11px] text-neutral-400 bg-dark-surface px-3 py-1.5 rounded-lg border border-dark-border">
+            <strong class="text-neutral-300 font-medium">Rationale:</strong> ${escapeHtml(c.explanation)}
           </div>
         `;
         container.appendChild(card);
