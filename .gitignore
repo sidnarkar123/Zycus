@@ -1,0 +1,23 @@
+# Python & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+
+# Environment and sensitive keys
+.env
+.env.*
+*.key
+*.pem
+
+# Database / local state
+*.db
+*.sqlite3
+tickets_store.json
+logs/
+
+# IDE
+.idea/
+.vscode/
