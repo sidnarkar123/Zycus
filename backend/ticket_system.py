@@ -4,6 +4,8 @@ import hashlib
 from datetime import datetime
 from typing import Dict, Any, Optional, List
 
+from backend.database import db
+
 DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data")
 MOCK_DIR_PATH = os.path.join(DATA_DIR, "mock_directory.json")
 
@@ -21,11 +23,24 @@ class MockTicketService:
             with open(MOCK_DIR_PATH, "r", encoding="utf-8") as f:
                 data = json.load(f)
                 self.users = data.get("users", {})
-                self.tickets = list(data.get("initial_tickets", []))
-                for t in self.tickets:
-                    # Index initial tickets
+                for t in data.get("initial_tickets", []):
                     key = self._generate_idempotency_key(t["user_id"], t["category"], t["summary"])
-                    self.idempotency_store[key] = t["ticket_id"]
+                    db.insert_ticket(t, key)
+
+        # Reload all persisted tickets & idempotency keys from SQLite
+        self.tickets = db.get_all_tickets()
+        max_num = 1042
+        for t in self.tickets:
+            key = t.get("idempotency_key") or self._generate_idempotency_key(t["user_id"], t["category"], t["summary"])
+            self.idempotency_store[key] = t["ticket_id"]
+            if t["ticket_id"].startswith("INC-"):
+                try:
+                    num = int(t["ticket_id"].split("-")[1])
+                    if num > max_num:
+                        max_num = num
+                except (IndexError, ValueError):
+                    pass
+        self.next_ticket_num = max_num + 1
 
     def _generate_idempotency_key(self, user_id: str, category: str, summary: str) -> str:
         raw = f"{user_id}:{category}:{summary.strip().lower()}"
@@ -99,6 +114,7 @@ class MockTicketService:
         }
         self.tickets.append(new_ticket)
         self.idempotency_store[idempotency_key] = ticket_id
+        db.insert_ticket(new_ticket, idempotency_key)
 
         # 3. Simulate Scenario 9 Timeout Behavior
         if simulate_timeout:

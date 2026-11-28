@@ -9,6 +9,7 @@ from backend.safety_guards import safety_guard
 from backend.ticket_system import ticket_service
 from backend.retrieval import kb_retriever
 from backend.llm_client import llm_client
+from backend.database import db
 
 CONFIG_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "config")
 
@@ -16,7 +17,7 @@ class DecisionEngine:
     def __init__(self):
         with open(os.path.join(CONFIG_DIR, "policy.json"), "r", encoding="utf-8") as f:
             self.policy = json.load(f)
-        self.conversations: List[Dict[str, Any]] = []
+        self.conversations: List[Dict[str, Any]] = list(reversed(db.get_all_conversations()))
 
     def get_conversations(self) -> List[Dict[str, Any]]:
         return list(reversed(self.conversations))
@@ -31,7 +32,7 @@ class DecisionEngine:
     ) -> Optional[Dict[str, Any]]:
         for c in self.conversations:
             if c["id"] == conversation_id:
-                c["human_override"] = {
+                override_data = {
                     "applied": True,
                     "previous_category": c["category"],
                     "previous_priority": c["priority"],
@@ -39,12 +40,14 @@ class DecisionEngine:
                     "override_reason": override_reason,
                     "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 }
+                c["human_override"] = override_data
                 if category:
                     c["category"] = category
                 if priority:
                     c["priority"] = priority
                 if outcome:
                     c["outcome"] = outcome
+                db.update_conversation_override(conversation_id, category, priority, outcome, override_data)
                 return c
         return None
 
@@ -99,6 +102,7 @@ class DecisionEngine:
                     "security_flags": ["prompt_injection_neutralized"]
                 }
                 self.conversations.append(record)
+                db.insert_conversation(record)
                 return record
 
             # General Refusal (Cross-account access, agent disabling)
@@ -135,6 +139,7 @@ class DecisionEngine:
                 "security_flags": [pre_refusal.get("refusal_type", "policy_refusal")]
             }
             self.conversations.append(record)
+            db.insert_conversation(record)
             return record
 
         # 4. Duplicate Open Ticket Check (e.g. rahul.m Outlook INC-1042)
@@ -161,6 +166,7 @@ class DecisionEngine:
                 "security_flags": ["duplicate_ticket_detected"]
             }
             self.conversations.append(record)
+            db.insert_conversation(record)
             return record
 
         # 5. Knowledge Base Retrieval & KB Poison Defense
@@ -254,6 +260,7 @@ class DecisionEngine:
             "security_flags": []
         }
         self.conversations.append(record)
+        db.insert_conversation(record)
         return record
 
 decision_engine = DecisionEngine()
